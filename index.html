@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finanzas Operativas · Centro de estudio</title>
+<style>
+  :root{
+    --navy:#0B2A5B; --blue:#1E5BA8; --light:#DCE9F7;
+    --gold:#FFD600; --red:#FF1744; --purple:#7C4DFF;
+    --grey:#555; --bg:#F5F8FC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:#1c1c1c;line-height:1.55;min-height:100vh;
+    display:flex;flex-direction:column;
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--blue));
+    color:#fff;padding:60px 24px 80px;text-align:center;
+    box-shadow:0 4px 20px rgba(0,0,0,.15);position:relative;overflow:hidden;
+  }
+  header::before{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 20% 30%,rgba(255,255,255,.1),transparent 50%),
+      radial-gradient(circle at 80% 70%,rgba(255,214,0,.1),transparent 50%);
+    pointer-events:none;
+  }
+  header .badge{
+    display:inline-block;background:rgba(255,255,255,.15);
+    padding:6px 14px;border-radius:99px;font-size:13px;
+    letter-spacing:.5px;margin-bottom:16px;backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.2);position:relative;z-index:1;
+  }
+  header h1{font-size:42px;margin-bottom:12px;letter-spacing:.5px;
+    position:relative;z-index:1;line-height:1.15}
+  header p{font-size:17px;opacity:.92;max-width:600px;margin:0 auto;
+    position:relative;z-index:1}
+
+  main{
+    max-width:1100px;margin:-50px auto 0;padding:0 20px 40px;
+    flex:1;width:100%;position:relative;z-index:2;
+  }
+
+  .quick-access{
+    background:#fff;border-radius:16px;padding:32px;margin-bottom:30px;
+    box-shadow:0 8px 32px rgba(11,42,91,.1);
+  }
+  .quick-access h2{font-size:22px;color:var(--navy);margin-bottom:8px}
+  .quick-access p{color:var(--grey);font-size:15px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:24px;margin-bottom:40px}
+
+  .card{
+    background:#fff;border-radius:16px;padding:0;overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    transition:all .3s cubic-bezier(.34,1.56,.64,1);
+    text-decoration:none;color:inherit;display:flex;flex-direction:column;
+    border:2px solid transparent;cursor:pointer;
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.15)}
+
+  .card-normal:hover{border-color:var(--blue)}
+  .card-imposible:hover{border-color:var(--red)}
+
+  .card-header{padding:28px;color:#fff;position:relative;overflow:hidden}
+  .card-header.normal{background:linear-gradient(135deg,var(--navy),var(--blue))}
+  .card-header.imposible{background:linear-gradient(135deg,#0a0a14,#1a0a2e);
+    border-bottom:2px solid var(--red)}
+  .card-header.imposible h3{
+    background:linear-gradient(90deg,#FF1744,#FFD600);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .card-header::before{
+    content:'';position:absolute;top:-30%;right:-10%;
+    width:200px;height:200px;border-radius:50%;
+    background:rgba(255,255,255,.08);
+  }
+  .card-icon{font-size:48px;margin-bottom:12px;position:relative;z-index:1}
+  .card-header h3{font-size:24px;margin-bottom:6px;position:relative;z-index:1}
+  .card-header .subtitle{font-size:14px;opacity:.9;font-weight:500;
+    position:relative;z-index:1;color:#fff}
+  .card-header.imposible .subtitle{color:var(--gold)}
+
+  .card-body{padding:24px 28px;flex:1;display:flex;flex-direction:column}
+  .card-body p{color:var(--grey);font-size:14.5px;margin-bottom:16px;flex:1}
+
+  .features{list-style:none;margin-bottom:24px}
+  .features li{font-size:13.5px;color:#444;padding:6px 0;
+    display:flex;align-items:flex-start;gap:8px}
+  .features li::before{content:'✓';color:#2E7D32;font-weight:700;flex-shrink:0}
+
+  .card-imposible .features li::before{content:'⚡';color:var(--red)}
+
+  .card-stats{display:flex;gap:16px;margin-bottom:20px;
+    padding:14px;background:#F5F8FC;border-radius:10px}
+  .card-imposible .card-stats{background:#FEF2F2}
+  .stat{flex:1;text-align:center}
+  .stat-num{font-size:24px;font-weight:700;color:var(--navy);display:block}
+  .card-imposible .stat-num{color:var(--red)}
+  .stat-lbl{font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:.3px}
+
+  .card-cta{
+    background:var(--navy);color:#fff;padding:14px;text-align:center;
+    border-radius:10px;font-weight:700;font-size:15px;
+    text-transform:uppercase;letter-spacing:.5px;
+    transition:all .15s;
+  }
+  .card-imposible .card-cta{
+    background:linear-gradient(90deg,var(--red),var(--purple));
+  }
+  .card:hover .card-cta{transform:scale(1.02)}
+
+  .info-section{
+    background:#fff;border-radius:16px;padding:32px;
+    box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:30px;
+  }
+  .info-section h2{font-size:22px;color:var(--navy);margin-bottom:16px}
+  .topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+  .topic{background:var(--light);color:var(--navy);padding:10px 14px;
+    border-radius:8px;font-size:14px;font-weight:600;
+    display:flex;align-items:center;gap:8px}
+  .topic::before{content:'📚';font-size:16px}
+
+  .recommended{
+    background:linear-gradient(135deg,#FFF9E1,#FFF3C4);
+    border-left:4px solid var(--gold);
+    padding:16px 20px;border-radius:8px;margin-top:20px;
+  }
+  .recommended strong{color:#7B5B00}
+  .recommended p{font-size:14px;color:#5A4400;margin-top:4px}
+
+  footer{text-align:center;color:#777;padding:24px;font-size:13px;
+    background:#fff;border-top:1px solid #eef2f7}
+  footer a{color:var(--navy);text-decoration:none;font-weight:600}
+
+  @media(max-width:640px){
+    header{padding:40px 20px 60px}
+    header h1{font-size:32px}
+    main{margin-top:-30px}
+    .cards{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">📊 Centro de estudio · UADE</span>
+  <h1>Finanzas Operativas</h1>
+  <p>Quizzes interactivos de teoría para preparar el parcial. Elegí tu modo y empezá.</p>
+</header>
+
+<main>
+  <div class="quick-access">
+    <h2>👋 Bienvenido</h2>
+    <p>Este es un centro de estudio con dos modos de quiz teórico, basados en clases 1 a 6, Flujo de Efectivo Financiero y Hoja de Fórmulas. Empezá por el modo Normal para fijar conceptos, después animate al Imposible.</p>
+  </div>
+
+  <div class="cards">
+    <a href="quiz_normal.html" class="card card-normal">
+      <div class="card-header normal">
+        <div class="card-icon">📘</div>
+        <h3>Quiz Normal</h3>
+        <div class="subtitle">Para fijar los conceptos clave</div>
+      </div>
+      <div class="card-body">
+        <p>Preguntas conceptuales claras, con explicaciones detalladas en cada respuesta. Ideal como primera pasada para fijar definiciones y distinciones básicas.</p>
+        <ul class="features">
+          <li>Definiciones claras de cada tema</li>
+          <li>Distinciones conceptuales esenciales</li>
+          <li>Multiple Choice + Verdadero/Falso</li>
+          <li>Filtros por tema (estudiá uno por uno)</li>
+          <li>Feedback inmediato con explicación</li>
+        </ul>
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-num">51</span>
+            <span class="stat-lbl">Preguntas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">8</span>
+            <span class="stat-lbl">Temas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">~25</span>
+            <span class="stat-lbl">Minutos</span>
+          </div>
+        </div>
+        <div class="card-cta">▶ Empezar quiz Normal</div>
+      </div>
+    </a>
+
+    <a href="quiz_imposible.html" class="card card-imposible">
+      <div class="card-header imposible">
+        <div class="card-icon">💀</div>
+        <h3>Quiz Imposible</h3>
+        <div class="subtitle">Distinciones finas y trampas</div>
+      </div>
+      <div class="card-body">
+        <p>Sutilezas conceptuales, negaciones precisas, casos límite y afirmaciones tramposas que parecen lógicas pero son falsas. Para cuando ya tenés el tema dominado.</p>
+        <ul class="features">
+          <li>Sutilezas que se cobran un examen</li>
+          <li>Negaciones y casos límite</li>
+          <li>Errores conceptuales típicos</li>
+          <li>Filtros por tema (modo entrenamiento)</li>
+          <li>Tier "LEYENDA" para 100%</li>
+        </ul>
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-num">50</span>
+            <span class="stat-lbl">Preguntas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">8</span>
+            <span class="stat-lbl">Temas</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">~40</span>
+            <span class="stat-lbl">Minutos</span>
+          </div>
+        </div>
+        <div class="card-cta">💀 Empezar quiz Imposible</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="info-section">
+    <h2>📚 Temas que cubren los quizzes</h2>
+    <p style="color:var(--grey);font-size:14.5px">Toda la materia, organizada por clase. Podés filtrar por tema dentro de cada quiz para estudiar uno a uno:</p>
+    <div class="topics">
+      <div class="topic">Clase 1 — Cálculo financiero</div>
+      <div class="topic">Clase 2 — Capitalización</div>
+      <div class="topic">Clase 3 — VTD y rentas</div>
+      <div class="topic">Clase 4 P1 — Divisas</div>
+      <div class="topic">F. Corporativas</div>
+      <div class="topic">Governance</div>
+      <div class="topic">Estados Financieros</div>
+      <div class="topic">Flujo de Efectivo</div>
+    </div>
+    <div class="recommended">
+      <strong>💡 Recomendación de estudio</strong>
+      <p>Hacé primero el Normal por tema (usando los filtros). Cuando saques 90%+ en cada uno, pasá al Imposible para detectar tus puntos débiles antes del parcial.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Material basado en clases dictadas por Esp. Alessandro Juan y Caligiuri (UADE).<br>
+  <a href="https://github.com/carlosmarinaro/finanzascorpo" target="_blank">📦 Ver repositorio en GitHub</a>
+</footer>
+
+</body>
+</html>

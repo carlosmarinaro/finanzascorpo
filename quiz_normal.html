@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Teoría · Finanzas Operativas · Nivel Normal</title>
+<style>
+  :root{
+    --navy:#0B2A5B; --blue:#1E5BA8; --light:#DCE9F7;
+    --green:#2E7D32; --red:#C62828; --orange:#D9531E;
+    --grey:#555; --bg:#F5F8FC;
+  }
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    margin:0;background:var(--bg);color:#1c1c1c;line-height:1.55}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));
+    color:#fff;padding:32px 24px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:28px;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.9;font-size:15px}
+  main{max-width:880px;margin:24px auto;padding:0 16px}
+  .panel{background:#fff;border-radius:12px;padding:18px 22px;margin-bottom:16px;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:8px;z-index:10}
+  .progress-bar{height:8px;background:#e5ecf5;border-radius:99px;overflow:hidden;margin-top:10px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--navy));width:0%;transition:width .4s}
+  .filter-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #e5ecf5}
+  .ftab{font-size:12px;padding:5px 11px;border-radius:99px;background:#f0f4f9;border:1px solid #d6e0ec;
+    cursor:pointer;color:#555;font-weight:500;transition:all .15s}
+  .ftab:hover{background:var(--light);border-color:var(--blue)}
+  .ftab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .question{background:#fff;border-left:5px solid var(--blue);padding:20px 22px;
+    border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .question.hidden{display:none}
+  .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+  .qnum{background:var(--light);color:var(--navy);font-weight:700;padding:3px 10px;border-radius:6px;font-size:13px}
+  .tag{font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600}
+  .tag.mc{background:#E8F5E9;color:#1B5E20}
+  .tag.vf{background:#FFF3E0;color:#E65100}
+  .tema{font-size:11px;color:var(--grey);background:#f0f4f9;padding:2px 8px;border-radius:99px}
+  .qtext{font-size:16px;font-weight:600;margin:8px 0 12px;color:#1c1c1c}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .opt{border:2px solid #e2e8f0;border-radius:8px;padding:12px 14px;cursor:pointer;
+    background:#fff;transition:all .15s;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+  .opt:hover{border-color:var(--blue);background:#F1F6FC}
+  .opt input{margin-top:3px;cursor:pointer;accent-color:var(--blue)}
+  .opt.correct{border-color:var(--green);background:#E8F5E9}
+  .opt.incorrect{border-color:var(--red);background:#FFEBEE}
+  .feedback{margin-top:10px;padding:12px 14px;border-radius:8px;font-size:14px;display:none;line-height:1.6}
+  .feedback.show{display:block}
+  .feedback.ok{background:#E8F5E9;color:#1B5E20;border-left:4px solid var(--green)}
+  .feedback.bad{background:#FFEBEE;color:#B71C1C;border-left:4px solid var(--red)}
+  .feedback strong{color:inherit}
+  .actions{text-align:center;margin:24px 0}
+  button{background:var(--navy);color:#fff;border:none;padding:13px 28px;border-radius:8px;
+    font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;margin:6px}
+  button:hover{background:var(--blue);transform:translateY(-1px)}
+  button.secondary{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  button.secondary:hover{background:var(--navy);color:#fff}
+  .result-panel{background:#fff;border-radius:12px;padding:32px;text-align:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.1);margin-bottom:20px;display:none}
+  .result-panel.show{display:block}
+  .score-circle{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;margin:0 auto 16px;font-size:32px;font-weight:700;color:#fff}
+  .score-circle.gold{background:linear-gradient(135deg,#FFB300,#FF8F00)}
+  .score-circle.green{background:linear-gradient(135deg,#43A047,#2E7D32)}
+  .score-circle.orange{background:linear-gradient(135deg,#FB8C00,#E65100)}
+  .score-circle.red{background:linear-gradient(135deg,#E53935,#B71C1C)}
+  footer{text-align:center;color:#777;padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📘 Quiz Teoría · Finanzas Operativas</h1>
+  <p>Nivel Normal · 51 preguntas conceptuales · Multiple Choice + Verdadero/Falso</p>
+</header>
+
+<main>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <div><strong id="progressText">0 / 51 respondidas</strong></div>
+      <div id="counter" style="color:var(--grey);font-size:14px">Acertadas: 0 · Falladas: 0</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+    <div class="filter-tabs" id="filtros"></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="actions">
+    <button onclick="finalizar()">✓ Finalizar quiz</button>
+    <button class="secondary" onclick="reiniciar()">↻ Reiniciar</button>
+  </div>
+
+  <div class="result-panel" id="result">
+    <div class="score-circle" id="scoreCircle"><span id="scoreText">0%</span></div>
+    <h2 id="scoreTitle"></h2>
+    <p id="scoreMsg" style="color:var(--grey);font-size:15px"></p>
+  </div>
+</main>
+
+<footer>Quiz teórico basado en clases 1–6 + Flujo de Efectivo Financiero.</footer>
+
+<script>
+const preguntas = [
+  // ============ CLASE 1 (8) ============
+  {tipo:"mc",tema:"Clase 1",
+   q:"¿Cuál es la función central del cálculo financiero?",
+   opciones:[
+     "Llevar la contabilidad de una empresa",
+     "Proveer herramientas matemáticas para analizar, evaluar y tomar decisiones financieras",
+     "Calcular impuestos",
+     "Auditar estados contables"],
+   correcta:1,
+   exp:"El cálculo financiero es el conjunto de herramientas matemáticas que permite ANALIZAR, EVALUAR y TOMAR DECISIONES financieras (de inversión, financiación, política de dividendos, estratégicas, de control de gestión y de dirección)."},
+
+  {tipo:"mc",tema:"Clase 1",
+   q:"En toda operación financiera intervienen dos partes básicas. ¿Cuáles?",
+   opciones:[
+     "Comprador y vendedor",
+     "Colocadores y tomadores de fondos",
+     "Empleado y empleador",
+     "Bancos y empresas"],
+   correcta:1,
+   exp:"En las operaciones financieras hay un COLOCADOR (ofrece dinero hoy a cambio de más en el futuro) y un TOMADOR (recibe dinero hoy y devuelve más después). Entre ellos suelen estar los intermediarios financieros."},
+
+  {tipo:"mc",tema:"Clase 1",
+   q:"¿Qué representa conceptualmente la tasa de interés?",
+   opciones:[
+     "El impuesto al dinero",
+     "Una comisión bancaria",
+     "El costo de oportunidad del dinero",
+     "La inflación esperada"],
+   correcta:2,
+   exp:"La tasa de interés representa el COSTO DE OPORTUNIDAD del dinero: para el colocador es el rendimiento que pide; para el tomador es el costo de usar plata ajena. Siempre se expresa en porcentaje."},
+
+  {tipo:"vf",tema:"Clase 1",
+   q:"En una operación PASIVA del banco, el banco paga la tasa pasiva a los depositantes; en una ACTIVA, el banco cobra la tasa activa a los tomadores de préstamos.",
+   correcta:true,
+   exp:"VERDADERO. Operación PASIVA = depósitos (el banco paga tasa pasiva). Operación ACTIVA = préstamos (el banco cobra tasa activa). La diferencia entre ambas es el SPREAD del banco."},
+
+  {tipo:"mc",tema:"Clase 1",
+   q:"El SPREAD bancario representa:",
+   opciones:[
+     "Una comisión que se cobra una sola vez",
+     "La ganancia bruta del banco entre la tasa activa y la pasiva",
+     "El impuesto a las operaciones financieras",
+     "Una multa por mora"],
+   correcta:1,
+   exp:"El SPREAD = Tasa activa − Tasa pasiva (en términos relativos: (1+iₐ) = (1+iₚ)·(1+S)). Refleja la ganancia bruta del banco. Cuanto mayor el spread, mayor el margen de la entidad."},
+
+  {tipo:"mc",tema:"Clase 1",
+   q:"Según el Teorema del Arbitraje, ¿qué relación une la tasa vencida i con la tasa adelantada d equivalente?",
+   opciones:[
+     "i + d = 1",
+     "(1 + i) · (1 − d) = 1",
+     "i · d = 1",
+     "i = d siempre"],
+   correcta:1,
+   exp:"Teorema del arbitraje: (1 + i) · (1 − d) = 1. De ahí salen las equivalencias: i = d/(1−d) y d = i/(1+i). Significa que capitalizar al i% y descontar al d% deben llevarte al mismo lugar."},
+
+  {tipo:"vf",tema:"Clase 1",
+   q:"La TNA (Tasa Nominal Anual) refleja directamente el verdadero rendimiento de la operación.",
+   correcta:false,
+   exp:"FALSO. La TNA es solo una tasa de REFERENCIA anual. El verdadero rendimiento lo da la TASA EFECTIVA del período, que se calcula como i = TNA · t/365."},
+
+  {tipo:"mc",tema:"Clase 1",
+   q:"El Teorema de Fisher permite descomponer la tasa de interés en sus componentes:",
+   opciones:[
+     "Activa y pasiva",
+     "Real e inflacionario",
+     "Vencida y adelantada",
+     "Doméstica y extranjera"],
+   correcta:1,
+   exp:"Fisher: (1+i) = (1+π)·(1+r). Permite separar la tasa nominal i en su componente INFLACIONARIO π y REAL r. Así sabés cuánto del rendimiento es 'real' y cuánto es solo compensar la inflación."},
+
+  // ============ CLASE 2 (5) ============
+  {tipo:"mc",tema:"Clase 2",
+   q:"¿Cuál es la diferencia conceptual fundamental entre capitalización SIMPLE y COMPUESTA?",
+   opciones:[
+     "La simple usa porcentajes; la compuesta no",
+     "En la compuesta se reinvierten los intereses; en la simple no",
+     "Solo cambia el plazo",
+     "Son sinónimos"],
+   correcta:1,
+   exp:"En SIMPLE: los intereses se calculan SIEMPRE sobre el capital inicial (no se reinvierten). En COMPUESTA: cada período el capital se recompone (capital + intereses) y los nuevos intereses se calculan sobre ese monto. Por eso 'el interés gana intereses'."},
+
+  {tipo:"vf",tema:"Clase 2",
+   q:"En capitalización simple, los intereses generados en cada período son siempre iguales entre sí.",
+   correcta:true,
+   exp:"VERDADERO. En simple: I₁ = I₂ = I₃ = ... = Iₙ = C₀·i (todos iguales, porque siempre se calculan sobre el capital inicial). En compuesta los intereses son crecientes."},
+
+  {tipo:"mc",tema:"Clase 2",
+   q:"El descuento simple se usa típicamente para:",
+   opciones:[
+     "Préstamos hipotecarios",
+     "Descuento de cheques",
+     "Plazos fijos a largo plazo",
+     "Inversiones bursátiles"],
+   correcta:1,
+   exp:"El descuento simple es típico del DESCUENTO DE CHEQUES: el banco te adelanta el valor de un cheque restando una tasa de descuento sobre el valor nominal."},
+
+  {tipo:"mc",tema:"Clase 2",
+   q:"En el 'descuento en cascada' (descuento compuesto):",
+   opciones:[
+     "Se aplican los descuentos uno a uno, sobre el saldo restante después del descuento anterior",
+     "Se suman todos los descuentos y se aplica una sola vez",
+     "Se promedian los descuentos",
+     "Se aplica el descuento mayor solamente"],
+   correcta:0,
+   exp:"En el descuento compuesto (cascada), cada descuento se aplica sobre el RESULTADO del anterior. Por eso dos descuentos del 20% NO equivalen a un 40%, sino a 1 − (1−0,20)² = 36% (porque actúan sobre saldos cada vez menores)."},
+
+  {tipo:"vf",tema:"Clase 2",
+   q:"Para construir TASAS EQUIVALENTES correctamente, se debe usar capitalización compuesta.",
+   correcta:true,
+   exp:"VERDADERO. La equivalencia entre tasas (ej: pasar de mensual a semestral) se construye con capitalización compuesta: i_q = (1 + i_t)^(q/t) − 1. Con simple no se logran equivalencias correctas."},
+
+  // ============ CLASE 3 (10) ============
+  {tipo:"mc",tema:"Clase 3",
+   q:"¿Cuál es la idea fundamental del VALOR TIEMPO DEL DINERO?",
+   opciones:[
+     "Que la inflación siempre sube",
+     "Que no es lo mismo recibir dinero hoy que recibirlo en el futuro",
+     "Que el dinero pierde valor en el banco",
+     "Que las tasas son siempre positivas"],
+   correcta:1,
+   exp:"Idea fundamental: NO ES LO MISMO recibir dinero hoy que recibirlo en el futuro. Por eso, cuando hay flujos en distintas fechas, NO se pueden sumar ni comparar directamente: hay que llevarlos a una misma fecha."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"¿Qué representa el VALOR ACTUAL (VA) de un flujo futuro?",
+   opciones:[
+     "Cuánto va a valer ese flujo en el futuro",
+     "Cuánto vale hoy una promesa de pago futura, descontada a una tasa",
+     "El interés acumulado",
+     "El valor nominal a la fecha de pago"],
+   correcta:1,
+   exp:"El VALOR ACTUAL (VA) es el valor HOY de uno o varios flujos futuros, descontados a una tasa. Responde: '¿cuánto vale hoy una promesa de cobrar X en n períodos?'"},
+
+  {tipo:"vf",tema:"Clase 3",
+   q:"Para comparar dos flujos de fondos en distintas fechas, alcanza con sumar los importes nominales.",
+   correcta:false,
+   exp:"FALSO. Para comparar flujos de fondos hay que llevarlos SIEMPRE a una misma fecha (capitalizando o descontando). Sumar nominales ignora el valor tiempo del dinero y lleva a conclusiones equivocadas."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"Una RENTA financiera es:",
+   opciones:[
+     "Un alquiler",
+     "Un flujo de caja formado por cuotas periódicas",
+     "Una ganancia anual",
+     "Un sueldo"],
+   correcta:1,
+   exp:"En finanzas, una RENTA es un flujo de caja formado por CUOTAS PERIÓDICAS. Se clasifica según momento de pago (vencida/adelantada), duración (temporal/perpetua) e importe (constante/variable)."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"¿Cuál es la diferencia entre una renta VENCIDA y una ANTICIPADA?",
+   opciones:[
+     "La vencida tiene plazo más largo",
+     "La vencida paga al final del período; la anticipada al inicio",
+     "La anticipada tiene tasa más baja",
+     "Son sinónimos"],
+   correcta:1,
+   exp:"Renta VENCIDA: la cuota se paga al FINAL de cada período (típico de un préstamo). Renta ANTICIPADA: la cuota se paga al INICIO de cada período (típico de un alquiler). Para mismos C, i, n: la anticipada vale más."},
+
+  {tipo:"vf",tema:"Clase 3",
+   q:"Una renta anticipada vale MÁS que una renta vencida con los mismos C, i y n.",
+   correcta:true,
+   exp:"VERDADERO. La anticipada vale más porque cada cuota capitaliza un período adicional (o equivalentemente, se descuenta un período menos). De hecho: VA_anticipada = VA_vencida · (1+i)."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"Una PERPETUIDAD es una renta que:",
+   opciones:[
+     "Termina al cabo de muchos años",
+     "Tiene cuotas que crecen indefinidamente",
+     "Genera cuotas indefinidamente (no termina nunca)",
+     "Tiene tasa variable"],
+   correcta:2,
+   exp:"PERPETUIDAD = renta INFINITA (cuotas indefinidas). Solo tiene sentido calcular su Valor Actual: VA = C/i. El VF sería infinito. Ejemplos: dividendos de acciones preferidas, alquileres ideales sin fin."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"La ECUACIÓN FUNDAMENTAL que cumplen TODOS los sistemas de amortización es:",
+   opciones:[
+     "Cuota = Capital + Plazo",
+     "Cuota = Interés + Amortización",
+     "Cuota = Interés − Amortización",
+     "Cuota = Capital × Tasa"],
+   correcta:1,
+   exp:"En CUALQUIER sistema: CUOTA = INTERÉS + AMORTIZACIÓN. Lo que cambia entre los sistemas (francés, alemán, americano) es CÓMO se distribuyen estos componentes a lo largo del tiempo."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"En el Sistema FRANCÉS, ¿cómo se comportan la cuota, la amortización y el interés?",
+   opciones:[
+     "Cuota constante; amortización creciente; interés decreciente",
+     "Cuota decreciente; amortización constante; interés decreciente",
+     "Cuota creciente; amortización decreciente; interés constante",
+     "Todo es constante"],
+   correcta:0,
+   exp:"FRANCÉS = CUOTA CONSTANTE. La amortización CRECE (en cada cuota se devuelve más capital) y el interés DECRECE (porque baja el saldo adeudado). Es el más usado en Argentina (hipotecarios, prendarios, personales)."},
+
+  {tipo:"mc",tema:"Clase 3",
+   q:"En el Sistema AMERICANO de amortización:",
+   opciones:[
+     "La cuota es constante todo el plazo",
+     "Se amortiza una porción constante de capital cada período",
+     "Solo se pagan intereses durante la vida del préstamo y el capital se devuelve íntegro al final",
+     "Se paga todo al inicio"],
+   correcta:2,
+   exp:"AMERICANO: solo se pagan INTERESES durante la vida del préstamo. El CAPITAL se devuelve íntegro al vencimiento (cuota balón). Típico de bonos bullet, préstamos puente, financiamiento de proyectos. Requiere disciplina financiera."},
+
+  // ============ CLASE 4 P1 (5) ============
+  {tipo:"mc",tema:"Clase 4 P1",
+   q:"Una DIVISA es:",
+   opciones:[
+     "Cualquier moneda",
+     "La moneda doméstica del país",
+     "Una moneda extranjera",
+     "Una unidad de cuenta artificial"],
+   correcta:2,
+   exp:"DIVISA = moneda EXTRANJERA (dólar, euro, real…). La moneda DOMÉSTICA es la unidad de cuenta del país (peso en Argentina). El MERCADO de divisas es donde se compran y venden monedas."},
+
+  {tipo:"mc",tema:"Clase 4 P1",
+   q:"¿Qué representa el Tipo de Cambio VENDEDOR (TCV)?",
+   opciones:[
+     "El precio al que el banco está dispuesto a COMPRAR divisa",
+     "El precio MÍNIMO al que el banco está dispuesto a VENDER divisa, expresado en moneda doméstica",
+     "El precio promedio del mercado",
+     "El precio oficial del Banco Central"],
+   correcta:1,
+   exp:"TCV = MÍNIMO precio al que el intermediario VENDE una unidad de divisa, en moneda doméstica. TCC = MÁXIMO precio al que COMPRA. Si VOS comprás dólares (el banco vende) → mirás TCV. Si VOS vendés dólares (el banco compra) → mirás TCC."},
+
+  {tipo:"vf",tema:"Clase 4 P1",
+   q:"Si querés COMPRAR dólares en el banco, mirás el Tipo de Cambio COMPRADOR (TCC).",
+   correcta:false,
+   exp:"FALSO. Si vos querés COMPRAR dólares, el banco está VENDIÉNDOTELOS, así que se aplica el TCV (Tipo de Cambio Vendedor). El TCC se usa cuando VOS vendés divisa al banco."},
+
+  {tipo:"mc",tema:"Clase 4 P1",
+   q:"El Teorema de Paridad Cambiaria establece que el tipo de cambio futuro de paridad:",
+   opciones:[
+     "Es siempre igual al tipo de cambio actual",
+     "Iguala los rendimientos entre invertir en moneda doméstica y en moneda extranjera, eliminando el arbitraje",
+     "Lo fija el Banco Central",
+     "Depende solo de la inflación"],
+   correcta:1,
+   exp:"El TC de paridad es el TC futuro que IGUALA los rendimientos entre invertir en moneda local y en moneda extranjera. En equilibrio (paridad), no hay oportunidades de arbitraje. Fórmula: F = (1+i)/(1+i*) · S."},
+
+  {tipo:"mc",tema:"Clase 4 P1",
+   q:"Un SWAP es:",
+   opciones:[
+     "Un préstamo a corto plazo",
+     "Una compra presente y simultánea venta futura del mismo bien, con condiciones pactadas hoy",
+     "Una garantía bancaria",
+     "Un contrato de seguro"],
+   correcta:1,
+   exp:"SWAP = compra presente + venta futura simultánea (o viceversa) de un mismo bien o moneda, con cantidad, precios, fecha y gastos PACTADOS HOY. Cuando se hace contra monedas, mide el rendimiento por la entrada-salida de la divisa."},
+
+  // ============ FINANZAS CORPORATIVAS (6) ============
+  {tipo:"mc",tema:"F. Corporativas",
+   q:"¿Cuáles son las TRES preguntas clave que estudian las Finanzas Corporativas?",
+   opciones:[
+     "Compras, ventas y stock",
+     "Inversión, financiamiento y gestión del corto plazo",
+     "Activos, pasivos y patrimonio",
+     "Ingresos, costos y utilidad"],
+   correcta:1,
+   exp:"Las 3 preguntas clave: 1) ¿En qué INVERTIR? (presupuesto de capital); 2) ¿Cómo FINANCIARSE? (estructura de capital); 3) ¿Cómo manejar el CORTO PLAZO? (capital de trabajo). Las tres se interrelacionan y todas afectan la creación de valor."},
+
+  {tipo:"mc",tema:"F. Corporativas",
+   q:"En el balance, ¿qué representa el PATRIMONIO NETO?",
+   opciones:[
+     "Las deudas con terceros",
+     "Los bienes y derechos de la empresa",
+     "La parte de la empresa que pertenece a los dueños (accionistas)",
+     "El capital de trabajo"],
+   correcta:2,
+   exp:"PATRIMONIO NETO = parte de la empresa que pertenece a los DUEÑOS (accionistas). Activo = Pasivo + PN. El PN es lo que queda para los accionistas DESPUÉS de cumplir con las obligaciones de la empresa."},
+
+  {tipo:"mc",tema:"F. Corporativas",
+   q:"La ESTRUCTURA DE CAPITAL es:",
+   opciones:[
+     "El lado izquierdo del balance (los activos)",
+     "El lado derecho del balance (Pasivo + PN), independiente de las decisiones de inversión",
+     "El total de los ingresos del ejercicio",
+     "Los gastos administrativos"],
+   correcta:1,
+   exp:"La estructura de capital es el lado DERECHO del balance (Pasivo + PN). Define QUIÉN financia los activos (deuda vs capital propio) y con qué RIESGO. Es independiente de las decisiones de inversión: una empresa decide PRIMERO en qué invertir y DESPUÉS cómo financiarlo."},
+
+  {tipo:"mc",tema:"F. Corporativas",
+   q:"¿En qué tipo de empresa la responsabilidad de los dueños es LIMITADA al capital aportado?",
+   opciones:[
+     "Empresa individual",
+     "Sociedad de hecho",
+     "Corporación (S.A.)",
+     "Cooperativa de trabajo informal"],
+   correcta:2,
+   exp:"En la CORPORACIÓN (sociedad anónima), la responsabilidad es LIMITADA al capital aportado. En empresas individuales y sociedades 'simples' la responsabilidad es ILIMITADA: si la empresa quiebra, los acreedores pueden ir contra el patrimonio personal del dueño."},
+
+  {tipo:"vf",tema:"F. Corporativas",
+   q:"La meta de la administración financiera es maximizar la utilidad CONTABLE de la empresa.",
+   correcta:false,
+   exp:"FALSO. La meta es MAXIMIZAR EL VALOR (actual por acción) para los accionistas. La utilidad contable puede manipularse y no refleja el efectivo realmente generado. Importa más el CASH que la utilidad contable."},
+
+  {tipo:"mc",tema:"F. Corporativas",
+   q:"El PROBLEMA DE AGENCIA aparece cuando:",
+   opciones:[
+     "La empresa contrata a una agencia de publicidad cara",
+     "Los administradores (agentes) toman decisiones que no maximizan el valor para los accionistas (principales)",
+     "Los clientes no pagan",
+     "El Estado regula demasiado"],
+   correcta:1,
+   exp:"PROBLEMA DE AGENCIA: surge porque el AGENTE (gerente, directivo) puede tomar decisiones por intereses propios (más sueldo, prestigio, evitar riesgos) que no son las mejores para el PRINCIPAL (accionistas). Se resuelve con incentivos alineados, monitoreo y buen governance."},
+
+  // ============ GOVERNANCE (6) ============
+  {tipo:"mc",tema:"Governance",
+   q:"El CORPORATE GOVERNANCE es:",
+   opciones:[
+     "El gobierno de un país sobre sus empresas",
+     "El sistema de control y dirección de la empresa",
+     "Un departamento del Estado",
+     "Una auditoría externa"],
+   correcta:1,
+   exp:"GOVERNANCE = sistema de CONTROL y DIRECCIÓN de la empresa. Pregunta central: ¿quién controla la empresa? Articula incentivos, monitoreo y regulación para resolver el problema de agencia y maximizar el valor de manera sostenible."},
+
+  {tipo:"mc",tema:"Governance",
+   q:"Los STAKEHOLDERS de una empresa son:",
+   opciones:[
+     "Solamente los accionistas (shareholders)",
+     "Solo los empleados",
+     "Todos los actores que tienen interés en la organización (accionistas, empleados, clientes, proveedores, bancos, Estado, comunidad)",
+     "Solo los gerentes"],
+   correcta:2,
+   exp:"STAKEHOLDERS = TODOS los actores con interés en la organización: accionistas, empleados, clientes, proveedores, bancos, Estado, comunidad. Sus intereses son DIVERSOS y pueden generar tensiones. Distintos modelos de governance los priorizan diferente."},
+
+  {tipo:"vf",tema:"Governance",
+   q:"Según Douglass North, las INSTITUCIONES son las 'reglas del juego' que estructuran la interacción humana.",
+   correcta:true,
+   exp:"VERDADERO. North definió las instituciones como 'reglas del juego': leyes, normas formales, costumbres. Condicionan el comportamiento, generan incentivos y determinan cómo funcionan los mercados. La gobernancia depende fuertemente del entorno legal e institucional."},
+
+  {tipo:"mc",tema:"Governance",
+   q:"¿Qué modelo de gobernanza tiene FOCO EN EL ACCIONISTA, mercados de capitales desarrollados y propiedad dispersa?",
+   opciones:["Anglosajón","Alemán","Japonés","Latino"],
+   correcta:0,
+   exp:"Modelo ANGLOSAJÓN: foco en shareholder value, mercados líquidos, propiedad dispersa, directorio de un nivel, alta transparencia, presión de corto plazo. Típico de EE.UU. y Reino Unido."},
+
+  {tipo:"mc",tema:"Governance",
+   q:"¿Qué modelo se caracteriza por DIRECTORIO DUAL (gestión + supervisión separados) y participación de los trabajadores en las decisiones?",
+   opciones:["Anglosajón","Alemán","Japonés","Latino"],
+   correcta:1,
+   exp:"Modelo ALEMÁN: equilibrio entre stakeholders, directorio DUAL (Vorstand + Aufsichtsrat), CODETERMINACIÓN (los empleados tienen voz), fuerte presencia bancaria, orientación a largo plazo."},
+
+  {tipo:"mc",tema:"Governance",
+   q:"La ACCOUNTABILITY combina dos conceptos clave:",
+   opciones:[
+     "Auditoría y control",
+     "Responsabilidad y rendición de cuentas",
+     "Transparencia y honestidad",
+     "Liderazgo y gestión"],
+   correcta:1,
+   exp:"ACCOUNTABILITY = responsabilidad + rendición de cuentas. Quien toma decisiones debe COMPROMETERSE (ex ante: prometer resultados antes de actuar) y MOSTRAR Y EXPLICAR (ex post: rendir cuentas de los resultados)."},
+
+  // ============ ESTADOS FINANCIEROS (6) ============
+  {tipo:"mc",tema:"Estados Financieros",
+   q:"El BALANCE GENERAL es:",
+   opciones:[
+     "La película de lo que ocurrió en el ejercicio",
+     "La fotografía instantánea del valor contable de la empresa en una fecha específica",
+     "El listado de ventas anuales",
+     "El plan de inversiones"],
+   correcta:1,
+   exp:"El BALANCE es una FOTOGRAFÍA: muestra el valor contable de la empresa en UNA FECHA específica. Tiene dos lados: izquierdo (activos = inversiones) y derecho (pasivo + PN = quién las financia). Cumple: Activo = Pasivo + PN."},
+
+  {tipo:"mc",tema:"Estados Financieros",
+   q:"El ESTADO DE RESULTADOS es:",
+   opciones:[
+     "Una foto en una fecha",
+     "La película del desempeño económico durante un período",
+     "Un detalle de los activos",
+     "Una proyección de ventas"],
+   correcta:1,
+   exp:"Si el balance es una FOTO, el ER es una PELÍCULA: muestra el desempeño económico durante un PERÍODO (ej: un año). Estructura: Ventas → Costos → EBIT → Intereses → EBT → Impuestos → Utilidad Neta."},
+
+  {tipo:"mc",tema:"Estados Financieros",
+   q:"La ECUACIÓN CONTABLE FUNDAMENTAL es:",
+   opciones:[
+     "Activo = Pasivo",
+     "Activo + Pasivo = Patrimonio Neto",
+     "Activo = Pasivo + Patrimonio Neto",
+     "Pasivo = Activo + Patrimonio Neto"],
+   correcta:2,
+   exp:"Ecuación contable: ACTIVO = PASIVO + PN. Lo que la empresa TIENE (activos) es exactamente igual a lo que DEBE (a terceros = pasivo) más lo que es DE LOS DUEÑOS (PN). El balance siempre se balancea."},
+
+  {tipo:"mc",tema:"Estados Financieros",
+   q:"El CAPITAL DE TRABAJO se calcula como:",
+   opciones:[
+     "Activo total − Pasivo total",
+     "Activo Corriente − Pasivo Corriente",
+     "Patrimonio Neto / 2",
+     "Ventas − Costos"],
+   correcta:1,
+   exp:"CT = Activo Corriente − Pasivo Corriente. Es un INDICADOR DE LIQUIDEZ: mide la capacidad de cumplir obligaciones de corto plazo. CT positivo: la empresa puede pagar sus deudas a corto plazo."},
+
+  {tipo:"mc",tema:"Estados Financieros",
+   q:"En el Estado de Resultados, ¿qué representa el EBIT (UAII)?",
+   opciones:[
+     "La utilidad neta final",
+     "El resultado operativo (antes de intereses e impuestos)",
+     "Los ingresos por ventas",
+     "Las amortizaciones"],
+   correcta:1,
+   exp:"EBIT (Earnings Before Interest and Taxes) = UAII = Resultado OPERATIVO. Surge de Ventas − Costos − Gastos Operativos. Muestra cuánto gana la empresa con su actividad principal, ANTES de considerar cómo está financiada y los impuestos."},
+
+  {tipo:"vf",tema:"Estados Financieros",
+   q:"Un Capital de Trabajo positivo siempre garantiza que la empresa puede pagar todas sus deudas vencidas en el corto plazo.",
+   correcta:false,
+   exp:"FALSO. CT positivo es CONDICIÓN NECESARIA pero NO SUFICIENTE. Si la mayoría del activo corriente son inventarios difíciles de vender o cuentas por cobrar incobrables, podría no alcanzar para pagar pasivos. Por eso existen ratios más finos como prueba ácida y liquidez inmediata."},
+
+  // ============ FLUJO DE EFECTIVO (5) ============
+  {tipo:"mc",tema:"Flujo de Efectivo",
+   q:"¿Cuál es la idea central del Estado de Flujo de Efectivo?",
+   opciones:[
+     "Calcular la utilidad del ejercicio",
+     "Explicar por qué cambia el efectivo entre dos períodos",
+     "Mostrar las ventas",
+     "Detallar los activos"],
+   correcta:1,
+   exp:"Idea central: explicar POR QUÉ CAMBIA EL EFECTIVO entre dos períodos. Efectivo inicial + Flujos del período = Efectivo final. La suma de todos los flujos = cambio en efectivo del balance."},
+
+  {tipo:"mc",tema:"Flujo de Efectivo",
+   q:"¿Cuáles son las TRES actividades principales del flujo de efectivo?",
+   opciones:[
+     "Compras, ventas y producción",
+     "Operación, inversión y financiamiento",
+     "Activos, pasivos y patrimonio",
+     "Ingresos, costos y utilidad"],
+   correcta:1,
+   exp:"Las 3 actividades: 1) OPERACIÓN (genera efectivo del negocio); 2) INVERSIÓN (reinvierte en activos: CAPEX); 3) FINANCIAMIENTO (distribuye efectivo a acreedores y accionistas). Lógica: primero genera, después reinvierte, luego reparte."},
+
+  {tipo:"mc",tema:"Flujo de Efectivo",
+   q:"La IDENTIDAD FUNDAMENTAL del flujo de efectivo es:",
+   opciones:[
+     "FE(A) − FE(B) = FE(S)",
+     "FE(A) = FE(B) + FE(S)",
+     "FE(A) · FE(B) = FE(S)",
+     "FE(B) − FE(S) = FE(A)"],
+   correcta:1,
+   exp:"FE(A) = FE(B) + FE(S). Lo que generan los ACTIVOS = lo que se reparte entre ACREEDORES + ACCIONISTAS. Esta identidad SIEMPRE se cumple: si los datos contables están bien medidos, da exacto."},
+
+  {tipo:"vf",tema:"Flujo de Efectivo",
+   q:"La depreciación es una salida de caja porque reduce el valor de los activos.",
+   correcta:false,
+   exp:"FALSO. La depreciación es un cargo CONTABLE sin movimiento de efectivo (no se le paga a nadie). Por eso, al calcular el FEO desde la utilidad neta, se le SUMA de vuelta: FEO = UAII + Depreciación − Impuestos."},
+
+  {tipo:"vf",tema:"Flujo de Efectivo",
+   q:"Aumentar el Capital de Trabajo Neto (ΔCTN positivo) consume efectivo.",
+   correcta:true,
+   exp:"VERDADERO. Aumentar el CTN significa inmovilizar más capital en cuentas por cobrar, inventarios, etc. Esa plata sale del efectivo disponible. Por eso ΔCTN se RESTA del FEO al calcular el flujo a los activos."},
+];
+
+let respuestas = {};
+
+const temas = [...new Set(preguntas.map(p => p.tema.split('·')[0].trim()))];
+
+function buildFiltros(){
+  const f = document.getElementById('filtros');
+  let html = `<span class="ftab active" data-f="todos" onclick="filtrar('todos')">Todos (${preguntas.length})</span>`;
+  temas.forEach(t => {
+    const count = preguntas.filter(p => p.tema.split('·')[0].trim() === t).length;
+    html += `<span class="ftab" data-f="${t}" onclick="filtrar('${t}')">${t} (${count})</span>`;
+  });
+  f.innerHTML = html;
+}
+
+function filtrar(f){
+  document.querySelectorAll('.ftab').forEach(t => t.classList.toggle('active', t.dataset.f === f));
+  document.querySelectorAll('.question').forEach(q => {
+    const tema = q.dataset.tema;
+    q.classList.toggle('hidden', f !== 'todos' && tema !== f);
+  });
+}
+
+function render(){
+  const cont = document.getElementById('quiz');
+  cont.innerHTML = '';
+  preguntas.forEach((p,i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = `q${i}`;
+    div.dataset.tema = p.tema.split('·')[0].trim();
+    let opcionesHTML = '';
+    if (p.tipo === 'mc') {
+      opcionesHTML = p.opciones.map((op,j) =>
+        `<label class="opt"><input type="radio" name="q${i}" value="${j}" onchange="responder(${i},${j})">
+          <span>${op}</span></label>`).join('');
+    } else {
+      opcionesHTML = `
+        <label class="opt"><input type="radio" name="q${i}" value="true" onchange="responder(${i},true)">
+          <span><strong>Verdadero</strong></span></label>
+        <label class="opt"><input type="radio" name="q${i}" value="false" onchange="responder(${i},false)">
+          <span><strong>Falso</strong></span></label>`;
+    }
+    div.innerHTML = `
+      <div class="qhead">
+        <span class="qnum">Pregunta ${i+1}</span>
+        <span class="tag ${p.tipo}">${p.tipo === 'mc' ? 'Multiple Choice' : 'V / F'}</span>
+        <span class="tema">${p.tema}</span>
+      </div>
+      <div class="qtext">${p.q}</div>
+      <div class="options">${opcionesHTML}</div>
+      <div class="feedback" id="fb${i}"></div>`;
+    cont.appendChild(div);
+  });
+  actualizarProgreso();
+}
+
+function responder(i, valor) {
+  respuestas[i] = valor;
+  const p = preguntas[i];
+  const correcto = (p.tipo === 'mc') ? (valor === p.correcta) : (valor === p.correcta);
+  const fb = document.getElementById(`fb${i}`);
+  fb.classList.add('show');
+  fb.classList.remove('ok','bad');
+  if (correcto) {
+    fb.classList.add('ok');
+    fb.innerHTML = `✓ <strong>¡Correcto!</strong> ${p.exp}`;
+  } else {
+    fb.classList.add('bad');
+    fb.innerHTML = `✗ <strong>Incorrecto.</strong> ${p.exp}`;
+  }
+  const opciones = document.querySelectorAll(`#q${i} .opt`);
+  opciones.forEach(o => { o.classList.remove('correct','incorrect'); });
+  if (p.tipo === 'mc') {
+    opciones[p.correcta].classList.add('correct');
+    if (!correcto) opciones[valor].classList.add('incorrect');
+  } else {
+    const idxCorrecto = p.correcta ? 0 : 1;
+    const idxElegido = valor ? 0 : 1;
+    opciones[idxCorrecto].classList.add('correct');
+    if (!correcto) opciones[idxElegido].classList.add('incorrect');
+  }
+  document.querySelectorAll(`#q${i} input`).forEach(inp => inp.disabled = true);
+  actualizarProgreso();
+}
+
+function actualizarProgreso(){
+  const total = preguntas.length;
+  const respondidas = Object.keys(respuestas).length;
+  document.getElementById('progressText').textContent = `${respondidas} / ${total} respondidas`;
+  document.getElementById('progressBar').style.width = (respondidas/total*100) + '%';
+  let ok = 0, bad = 0;
+  Object.keys(respuestas).forEach(k => {
+    const p = preguntas[k]; const r = respuestas[k];
+    const c = (p.tipo === 'mc') ? (r === p.correcta) : (r === p.correcta);
+    if (c) ok++; else bad++;
+  });
+  document.getElementById('counter').textContent = `Acertadas: ${ok} · Falladas: ${bad}`;
+}
+
+function finalizar(){
+  const total = preguntas.length; let ok = 0;
+  Object.keys(respuestas).forEach(k => {
+    const p = preguntas[k]; const r = respuestas[k];
+    const c = (p.tipo === 'mc') ? (r === p.correcta) : (r === p.correcta);
+    if (c) ok++;
+  });
+  const pct = Math.round(ok/total*100);
+  const panel = document.getElementById('result');
+  const circle = document.getElementById('scoreCircle');
+  panel.classList.add('show');
+  document.getElementById('scoreText').textContent = pct + '%';
+  let cls='red', titulo='', msg='';
+  if (pct >= 90) { cls='gold'; titulo='🏆 ¡Excelente!'; msg=`Acertaste ${ok} de ${total}. Dominás la teoría. Animate al quiz IMPOSIBLE.`; }
+  else if (pct >= 75) { cls='green'; titulo='✅ ¡Muy bien!'; msg=`${ok} de ${total}. Buen manejo de los conceptos. Repasá los temas en los que fallaste.`; }
+  else if (pct >= 60) { cls='orange'; titulo='⚠️ Aprobás'; msg=`${ok} de ${total}. Concentrate en los temas en los que dudaste y volvé a intentarlo.`; }
+  else { cls='red'; titulo='❌ A repasar'; msg=`Acertaste ${ok} de ${total}. Volvé al resumen y repasá los conceptos que erraste.`; }
+  circle.className = 'score-circle ' + cls;
+  document.getElementById('scoreTitle').textContent = titulo;
+  document.getElementById('scoreMsg').textContent = msg;
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+function reiniciar(){
+  respuestas = {};
+  document.getElementById('result').classList.remove('show');
+  render();
+  filtrar('todos');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+buildFiltros();
+render();
+</script>
+</body>
+</html>
